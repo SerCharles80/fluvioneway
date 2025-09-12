@@ -19,6 +19,24 @@ export class FineSciabolone extends Phaser.Scene {
         
         // Aggiorna il punteggio totale in GameState (che gestirà l'update del div HTML)
         GameState.addScore(finalScore);
+        GameState.currentScore = GameState.totalScore;
+
+        // —––––– SALVATAGGIO LOCALE FINALE –––––—
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+            const localStoragePrefix = `user_${userId}_`;
+            const elapsed = GameState.elapsedTime;
+            const score = GameState.currentScore;
+            
+            // Salva i dati finali nel localStorage E marca il gioco come completato
+            localStorage.setItem(`${localStoragePrefix}lastCheckpoint`, 'FinaleSecretum');
+            localStorage.setItem(`${localStoragePrefix}lastElapsed`, elapsed);
+            localStorage.setItem(`${localStoragePrefix}lastScore`, score);
+            localStorage.setItem(`${localStoragePrefix}gameCompleted`, 'true');
+            
+            console.log('Gioco COMPLETATO - dati salvati nel localStorage:', { elapsed, score, completed: true });
+        }
+        // —––––––––––––––––––––––––––––––––––––—
 
         // Imposta lo sfondo e fade in
         this.cameras.main.setBackgroundColor('#FFFBF5');

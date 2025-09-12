@@ -12,13 +12,14 @@ export class FineFortezzaGost extends Phaser.Scene {
         this.load.image('salutoGhost', 'assets/fortezzagost/fine-fortezzaghost.png');
     }
 
-    create(data) {
+   async create(data) {
         // Calcola il punteggio finale sottraendo il tempo in secondi
         const timeInSeconds = Math.floor(data.time / 1000);
         const finalScore = data.score - timeInSeconds;
         
         // Aggiorna il punteggio totale in GameState (che gestirà l'update del div HTML)
         GameState.addScore(finalScore);
+        GameState.currentScore = GameState.totalScore;
 
         // Imposta lo sfondo e fade in
         this.cameras.main.setBackgroundColor('#FFFBF5');
@@ -55,6 +56,25 @@ export class FineFortezzaGost extends Phaser.Scene {
                 fontWeight: 'bold'
             }
         ).setOrigin(0.5);
+
+        // Aggiorna GameState PRIMA di salvare
+        GameState.elapsedTime = data.time; // oppure il valore corretto del tempo trascorso
+
+        // —––––– SALVATAGGIO LOCALE –––––—
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+            const localStoragePrefix = `user_${userId}_`;
+            const elapsed = GameState.elapsedTime;
+            const score = GameState.currentScore;
+            
+            // Salva i dati nel localStorage associandoli all'ID utente
+            localStorage.setItem(`${localStoragePrefix}lastCheckpoint`, 'Gfortezza');
+            localStorage.setItem(`${localStoragePrefix}lastElapsed`, elapsed);
+            localStorage.setItem(`${localStoragePrefix}lastScore`, score);
+            
+            console.log('Dati salvati nel localStorage:', { checkpoint: 'Gfortezza', elapsed, score });
+        }
+        // —––––––––––––––––––––––––––––––––––––—
 
         // Pulsante per proseguire
         const continueButton = createPrimaryButton(

@@ -17,6 +17,21 @@ export class AchiesaSanNicolo extends Phaser.Scene {
         this.cameras.main.fadeIn(300);
         this.cameras.main.setBackgroundColor('#FFFBF5');
 
+        // Aggiungi il titolo del checkpoint
+        const checkpointTitle = this.add.text(
+            this.cameras.main.centerX,
+            20,
+            'Checkpoint n.1!',
+            {
+                fontFamily: 'Poppins',
+                fontSize: '28px',
+                color: '#000000ff',
+                fontWeight: 'bold',
+                align: 'center'
+            }
+        ).setOrigin(0.5);
+
+
         // Aggiungi la mappa dei QR code
         const mapWidth = this.cameras.main.width * 0.9; // 90% della larghezza dello schermo
         const map = this.add.image(

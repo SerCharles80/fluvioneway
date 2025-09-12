@@ -11,23 +11,30 @@ const allowedLinks = [
 	'https://secretumkey.it/bonus-museo/'
 ];
 
-const scannedLinks = new Set();
+// Funzioni per gestire i QR scansionati in localStorage
+function getScannedLinks() {
+    const stored = localStorage.getItem('sk_scannedLinks');
+    return stored ? new Set(JSON.parse(stored)) : new Set();
+}
+function saveScannedLinks(set) {
+    localStorage.setItem('sk_scannedLinks', JSON.stringify(Array.from(set)));
+}
+
+const scannedLinks = getScannedLinks();
 
 export function processQRCode(qrData) {
-	// Aggiungi la condizione per il codice iniziale
-	if (qrData === "https://secretumkey.it/") {
-		return "codiceIniziale";
-	}
-	
-	// Verifica se il QR code scansionato è valido
-	if (allowedLinks.includes(qrData)) {
-		// Esegue il controllo per assicurare che il codice non sia già stato scansionato
-		if (!scannedLinks.has(qrData)) {
-			scannedLinks.add(qrData);
-			return "ok";
-		} else {
-			return "alreadyScanned";
-		}
-	}
-	return "invalid";
+    const scannedLinks = getScannedLinks(); // <-- LEGGI SEMPRE DA LOCALSTORAGE
+    if (qrData === "https://secretumkey.it/") {
+        return "codiceIniziale";
+    }
+    if (allowedLinks.includes(qrData)) {
+        if (!scannedLinks.has(qrData)) {
+            scannedLinks.add(qrData);
+            saveScannedLinks(scannedLinks);
+            return "ok";
+        } else {
+            return "alreadyScanned";
+        }
+    }
+    return "invalid";
 }

@@ -46,6 +46,7 @@ import { GrattaPajaIntro } from './scenes/intro/GrattaPajaIntro';
 import { GrattaPaja } from './scenes/GrattaPaja';
 import { FineGrattaPaja } from './scenes/end/FineGrattaPaja';
 import { FinaleSecretum } from './scenes/FinaleSecretum';
+import { InvioPunteggio } from './scenes/InvioPunteggio';
 
 window.onload = function () {
     const gameContainer = document.getElementById('contenitore-gioco-phaser');
@@ -115,18 +116,19 @@ window.onload = function () {
                 FineSciabolone,
 
 
-            HbonusFortezza,
-                BonusVinoMemoryIntro,
-                BonusVinoMemory,
-                FineBonusVinoMemory,
+            // HbonusFortezza,
+            //     BonusVinoMemoryIntro,
+            //     BonusVinoMemory,
+            //     FineBonusVinoMemory,
 
 
-            IbonusMuseo,
-                GrattaPajaIntro,
-                GrattaPaja,
-                FineGrattaPaja,
+            // IbonusMuseo,
+            //     GrattaPajaIntro,
+            //     GrattaPaja,
+            //     FineGrattaPaja,
 
-            FinaleSecretum
+            FinaleSecretum,
+            InvioPunteggio
         ],
         audio: {
             noAudio: true  // Disabilita l'AudioContext

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,800;1,300;1,400;1,500;1,600;1,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script src="/src/sessione/SessionManager.js"></script>
+    <!-- <script src="/src/sessione/SessionManager.js"></script> -->
     <script src="https://unpkg.com/html5-qrcode"></script>
 </head>
 <body>
@@ -17,7 +17,7 @@
             <div class="h-header__container grid">
                 <div class="h-header__profilo col-20">
                     <div class="h-header__immaginep">
-                        <p>CC</p> <!-- immagine profilo -->
+                        <p></p> <!-- immagine profilo -->
                     </div>
                 </div>
                 <div class="h-header__punteggio col-60">
@@ -72,6 +72,55 @@
             </div>
         </footer> -->
     </div>
+    <script>
+        // Funzione per recuperare e mostrare le iniziali dell'utente
+        function loadUserInitials() {
+            // Recupera l'ID utente dall'URL o dal localStorage
+            const urlParams = new URLSearchParams(window.location.search);
+            let userId = urlParams.get('userId');
+            
+            if (!userId) {
+                userId = localStorage.getItem('userId');
+            }
+            
+            if (!userId) {
+                return;
+            }
+            
+            // Chiama l'API per recuperare le iniziali
+            fetch(`https://secretumkey.it/wp-json/secretumkey/v1/user/${userId}/initials`, {
+                headers: {
+                    'X-API-KEY': 'fat05625-sepret-l7i8c9a0z7z9i6t9u4-fjao'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Trova il paragrafo nell'immagine profilo e aggiorna il contenuto
+                const profileInitials = document.querySelector('.h-header__immaginep p');
+                if (profileInitials && data.initials) {
+                    profileInitials.textContent = data.initials;
+                }
+            })
+            .catch(error => {
+                // In caso di errore, mantieni il testo predefinito "CC"
+            });
+        }
+
+        // Carica le iniziali quando la pagina è pronta
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserInitials();
+        });
+
+        // Carica le iniziali anche se il gioco viene riavviato
+        window.addEventListener('load', function() {
+            loadUserInitials();
+        });
+        </script>
     <script type="module" src="src/main.js"></script>
     
     <!-- Modifica il container per lo scanner QR -->

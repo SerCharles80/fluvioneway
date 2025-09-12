@@ -1,104 +1,98 @@
+// Importazione delle dipendenze necessarie
 import Phaser from 'phaser';
 import { createPrimaryButton } from '../utilita/bottonepri.js';
+import { GameState } from '../stato/GameState.js';
 
+/**
+ * Scena finale del gioco Secretum
+ * Gestisce la visualizzazione del video finale e dei crediti
+ * Al termine passa alla scena di invio punteggio
+ */
 export class FinaleSecretum extends Phaser.Scene {
     constructor() {
         super({ key: 'FinaleSecretum' });
-        this.creditsShown = false; // Inizializza la variabile nel constructor
+        this.creditsShown = false; // Flag per evitare la doppia visualizzazione dei crediti
     }
 
+    /**
+     * Carica le risorse necessarie per la scena finale
+     */
     preload() {
         this.load.video('finalVideo', 'assets/video-finale.mp4', 'loadeddata', false, true);
         this.load.image('sfondoFinale', 'assets/sfondo-finale.png');
     }
 
+    /**
+     * Inizializza la scena e avvia il video finale
+     */
     create() {
         this.creditsShown = false;
-        this.cameras.main.fadeIn(500, 0, 0, 0);
+        this.cameras.main.fadeIn(500, 0, 0, 0); // Effetto di fade in dal nero
         
-        // Crea e configura il video
+        // Crea e configura il video finale
         const video = this.add.video(this.cameras.main.centerX, this.cameras.main.centerY, 'finalVideo');
-        
-        // Imposta il video a pieno schermo
         video.setDisplaySize(this.cameras.main.width * 0.36, this.cameras.main.height * 0.2);
         video.setOrigin(0.5);
-        
-        // Riproduci il video una volta sola
-        video.play(false);
+        video.play(false); // Riproduce il video una sola volta
 
-        // Gestisci entrambi gli eventi di completamento per assicurare la transizione
+        // Gestisce la fine del video con entrambi gli eventi per maggiore compatibilità
         video.on('complete', this.handleVideoComplete, this);
         video.on('ended', this.handleVideoComplete, this);
     }
 
+    /**
+     * Gestisce il completamento del video finale
+     * Avvia la transizione verso i crediti
+     */
     handleVideoComplete() {
-        // Fade out al bianco
-        this.cameras.main.fadeOut(1000, 255, 255, 255);
+        this.cameras.main.fadeOut(1000, 255, 255, 255); // Fade out al bianco
         
-        // Assicurati che showCredits venga chiamato solo una volta
+        // Previene la doppia esecuzione dei crediti
         if (!this.creditsShown) {
             this.creditsShown = true;
             this.time.delayedCall(1200, () => {
-                // Fade in per i crediti
-                this.cameras.main.fadeIn(1000);
+                this.cameras.main.fadeIn(1000); // Fade in per i crediti
                 this.showCredits();
             });
         }
     }
 
+    /**
+     * Visualizza i crediti del gioco con scroll automatico
+     * Al termine reindirizza alla scena di invio punteggio
+     */
     showCredits() {
-        // Aggiungi lo sfondo prima del pannello
+        // Aggiunge lo sfondo della scena finale
         const bg = this.add.image(0, 0, 'sfondoFinale')
             .setOrigin(0)
             .setDisplaySize(this.cameras.main.width, this.cameras.main.height);
 
-        // Crea il pannello dei crediti (70% dell'altezza dello schermo)
+        // Calcola le dimensioni del pannello dei crediti (70% dell'altezza schermo)
         const panelWidth = this.cameras.main.width * 0.9;
         const panelHeight = this.cameras.main.height * 0.7;
         const panelX = (this.cameras.main.width - panelWidth) / 2;
         const panelY = (this.cameras.main.height - panelHeight) / 2;
 
-        // Disegna il pannello con bordi arrotondati
+        // Disegna il pannello dei crediti con bordi arrotondati
         const panel = this.add.graphics();
-        panel.fillStyle(0xFFFFFF, 0.9);
-        panel.lineStyle(2, 0x00AAFF);
+        panel.fillStyle(0xFFFFFF, 0.9); // Sfondo bianco semi-trasparente
+        panel.lineStyle(2, 0x00AAFF); // Bordo blu
         panel.fillRoundedRect(panelX, panelY, panelWidth, panelHeight, 15);
         panel.strokeRoundedRect(panelX, panelY, panelWidth, panelHeight, 15);
 
-        // Crea la maschera per il testo scorrevole
+        // Crea una maschera per limitare la visualizzazione del testo al pannello
         const maskShape = this.make.graphics({});
         maskShape.fillRect(panelX, panelY, panelWidth, panelHeight);
         const mask = maskShape.createGeometryMask();
 
-        // Testo dei crediti
+        // Testo completo dei crediti del gioco
         const creditsText = 
-            "SECRETUM\n" +
-            "Key of Acquaviva\n\n" +
-            "Un progetto di:\n" +
-            "Comune di Acquaviva Picena\n" +
-            "Emanuele Luciani\n\n" +
-            "Crediti:\n\n" +
-            "Sviluppo Gioco\n" +
-            "Team Secretum\n\n" +
-            "Game Design\n" +
-            "Carlo Carlini\n\n" +
-            "Grafica e illustrazioni\n" +
-            "Alessandro Ricci\n\n" +
-            "Programmazione\n" +
-            "Carlini Carlo\n\n" +
-            "Testing\n" +
-            "Team Secretum\n\n" +
-            "Ringraziamenti Speciali\n" +
-            "Comune di Acquaviva Picena\n" +
-            "Pro Loco Acquaviva\n" +
-            "Museo della Fortezza\n" +
-            "Cittadini di Acquaviva\n\n" +
-            "© 2025 Tutti i diritti riservati";
+            "SECRETUM\nKey of Acquaviva\n\nUn progetto di:\nComune di Acquaviva Picena\nEmanuele Luciani\n\nCrediti:\n\nSviluppo Gioco\nTeam Secretum\n\nGame Design\nCarlo Carlini\n\nGrafica e illustrazioni\nAlessandro Ricci\n\nProgrammazione\nCarlini Carlo\n\nTesting\nTeam Secretum\n\nRingraziamenti Speciali\nComune di Acquaviva Picena\nPro Loco Acquaviva\nMuseo della Fortezza\nCittadini di Acquaviva\n\n© 2025 Tutti i diritti riservati";
 
-        // Aggiungi il testo scorrevole con padding laterale
+        // Crea l'elemento di testo scorrevole
         const credits = this.add.text(
             panelX + panelWidth / 2,
-            panelY + panelHeight,
+            panelY + panelHeight, // Inizia dal fondo del pannello
             creditsText,
             {
                 fontFamily: 'Poppins',
@@ -106,46 +100,26 @@ export class FinaleSecretum extends Phaser.Scene {
                 color: '#000000',
                 align: 'center',
                 lineSpacing: 10,
-                padding: { x: 10, y: 0 }  // Aggiunge 10px di padding laterale
+                padding: { x: 10, y: 0 }
             }
         ).setOrigin(0.5, 0);
 
-        credits.setMask(mask);
+        credits.setMask(mask); // Applica la maschera per il clipping
 
-        // Animazione scroll verso l'alto
+        // Animazione di scroll dei crediti verso l'alto
         this.tweens.add({
             targets: credits,
-            y: panelY - credits.height,
-            duration: 20000,
+            y: panelY - credits.height, // Scorre fino a sparire completamente in alto
+            duration: 20000, // 20 secondi di durata
             ease: 'Linear',
             onComplete: () => {
-                // Aggiungi il messaggio finale al centro del pannello
-                const messageWidth = this.cameras.main.width * 0.8; // 80% della larghezza dello schermo
-                const finalMessage = this.add.text(
-                    panelX + panelWidth / 2,
-                    panelY + panelHeight / 2,
-                    "Grazie per aver giocato a\nSecretum Key of Acquaviva",
-                    {
-                        fontFamily: 'Poppins',
-                        fontSize: '26px',
-                        color: '#000000',
-                        align: 'center',
-                        lineSpacing: 10,
-                        padding: { x: 10, y: 0 },
-                        wordWrap: { width: messageWidth } // Imposta la larghezza massima del testo
-                    }
-                ).setOrigin(0.5);
-                finalMessage.setMask(mask);
+                // Al termine dello scroll dei crediti, passa alla scena di invio punteggio
+                this.cameras.main.fadeOut(1000, 255, 255, 255);
+                this.cameras.main.once('camerafadeoutcomplete', () => {
+                    this.scene.start('InvioPunteggio');
+                });
             }
         });
-
-        // Pulsante "Rivedi Finale"
-        createPrimaryButton(
-            this,
-            this.cameras.main.centerX,
-            panelY + panelHeight + 40,
-            'Rivedi Finale',
-            () => { this.scene.restart(); }
-        );
     }
+
 }

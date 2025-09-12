@@ -12,9 +12,10 @@ export class FinePietaSegreta extends Phaser.Scene {
         this.load.image('finePieta', 'assets/pietasegreta/fine-pietasegreta.png');
     }
 
-    create(data) {
+    async create(data) {
         // Aggiorna il punteggio totale in GameState (che gestirà l'update del div HTML)
         GameState.addScore(data.score);
+        GameState.currentScore = GameState.totalScore; // Aggiorna il punteggio corrente
 
         // Imposta lo sfondo e applica il fade in
         this.cameras.main.setBackgroundColor('#FFFBF5');
@@ -51,6 +52,25 @@ export class FinePietaSegreta extends Phaser.Scene {
                 fontWeight: 'bold'
             }
         ).setOrigin(0.5);
+
+        // Aggiorna GameState PRIMA di salvare
+        GameState.elapsedTime = data.time; // oppure il valore corretto del tempo trascorso
+
+        // —––––– SALVATAGGIO LOCALE –––––—
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+            const localStoragePrefix = `user_${userId}_`;
+            const elapsed = GameState.elapsedTime;
+            const score = GameState.currentScore;
+            
+            // Salva i dati nel localStorage associandoli all'ID utente
+            localStorage.setItem(`${localStoragePrefix}lastCheckpoint`, 'Ftotem');
+            localStorage.setItem(`${localStoragePrefix}lastElapsed`, elapsed);
+            localStorage.setItem(`${localStoragePrefix}lastScore`, score);
+            
+            console.log('Dati salvati nel localStorage:', { checkpoint: 'Ftotem', elapsed, score });
+        }
+        // —––––––––––––––––––––––––––––––––––––—
 
         // Pulsante per proseguire al prossimo livello
         const continueButton = createPrimaryButton(

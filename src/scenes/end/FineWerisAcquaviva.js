@@ -11,11 +11,12 @@ export class FineWerisAcquaviva extends Phaser.Scene {
         this.load.image('saluto', 'assets/wherisacquaviva/esultanza-wherise.png');
     }
 
-    create(data) {
+    async create(data) {
         const timeInSeconds = Math.floor(data.time / 1000);
         const finalScore = data.score - timeInSeconds;
         
         GameState.addScore(finalScore);
+        GameState.currentScore = GameState.totalScore;
 
         this.cameras.main.setBackgroundColor('#FFFBF5');
         this.cameras.main.fadeIn(500, 255, 251, 245);
@@ -49,6 +50,38 @@ export class FineWerisAcquaviva extends Phaser.Scene {
             }
         ).setOrigin(0.5);
 
+        
+
+        // Aggiorna GameState PRIMA di salvare
+            GameState.elapsedTime = data.time; // oppure il valore corretto del tempo trascorso
+
+            // Calcola il tempo totale trascorso
+            const elapsed = GameState.elapsedTime; // secondi complessivi
+            const score = GameState.currentScore; // punteggio complessivo
+
+            // Recupera l'ID utente dal localStorage
+            const userId = localStorage.getItem('userId');
+
+            if (!userId) {
+                console.error('User ID not found in localStorage.');
+                return;
+            }
+
+            // Crea un prefisso per le chiavi del localStorage basato sull'ID utente
+            const localStoragePrefix = `user_${userId}_`;
+
+            // Salva i dati nel localStorage associandoli all'ID utente
+            localStorage.setItem(`${localStoragePrefix}lastCheckpoint`, 'BchiesaSanLorenzo');
+            localStorage.setItem(`${localStoragePrefix}lastElapsed`, elapsed);
+            localStorage.setItem(`${localStoragePrefix}lastScore`, score);
+
+            console.log('Session data saved to localStorage:', {
+                checkpoint: 'BchiesaSanLorenzo',
+                elapsed,
+                score
+            });
+
+        //pulsante prosegui
         const continueButton = createPrimaryButton(
             this,
             this.cameras.main.centerX,

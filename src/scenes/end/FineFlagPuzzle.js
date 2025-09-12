@@ -12,11 +12,12 @@ export class FineFlagPuzzle extends Phaser.Scene {
         this.load.image('salutoFlag', 'assets/flagpuzzle/esultanza-flagpuzle.png');
     }
 
-    create(data) {
+    async create(data) {
         const timeInSeconds = Math.floor(data.time / 1000);
         const finalScore = data.score - timeInSeconds;
         
         GameState.addScore(finalScore);
+        GameState.currentScore = GameState.totalScore;
         
         this.cameras.main.setBackgroundColor('#FFFBF5');
         this.cameras.main.fadeIn(500, 255, 251, 245);
@@ -55,13 +56,47 @@ export class FineFlagPuzzle extends Phaser.Scene {
             }
         ).setOrigin(0.5);
 
+        // —––––– SALVATAGGIO LOCALE –––––—
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+            const localStoragePrefix = `user_${userId}_`;
+            const elapsed = GameState.elapsedTime;
+            const score = GameState.currentScore;
+            
+            // Salva i dati nel localStorage associandoli all'ID utente
+            localStorage.setItem(`${localStoragePrefix}lastCheckpoint`, 'CpalazzoChiappini');
+            localStorage.setItem(`${localStoragePrefix}lastElapsed`, elapsed);
+            localStorage.setItem(`${localStoragePrefix}lastScore`, score);
+            
+            console.log('Dati salvati nel localStorage:', { checkpoint: 'CpalazzoChiappini', elapsed, score });
+        }
+        // —––––– INTEGRAZIONE SESSIONE –––––—
+            // const elapsed = GameState.elapsedTime;    // secondi
+            // const score   = GameState.currentScore;   // punteggio corrente
+            // try {
+            // await Session.saveSession('CpalazzoChiappini', elapsed, score);
+            // console.log('SessionManager: saved checkpoint CpalazzoChiappini', { elapsed, score });
+
+            // localStorage.setItem('sk_lastCheckpoint', 'CpalazzoChiappini');
+            // localStorage.setItem('sk_lastElapsed', elapsed);
+            // localStorage.setItem('sk_lastScore', score);
+
+            // const pausedAt = await Session.pauseCheckpoint('CpalazzoChiappini');
+            // console.log('SessionManager: paused at', pausedAt);
+            // } catch (e) {
+            // console.warn('SessionManager error on save/pause:', e.message);
+            // }
+            // —––––––––––––––––––––––––––––––––––––—
+            
+
+
         // Pulsante "Prossimo Livello" che passa alla scena introduttiva del livello successivo
         const continueButton = createPrimaryButton(
             this,
             this.cameras.main.centerX,
             timeText.y + 60,
             'Prossimo Livello',
-            
+
             //versione con blocco
             () => this.scene.start('CpalazzoChiappini')
 
